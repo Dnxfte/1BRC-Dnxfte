@@ -217,7 +217,7 @@ for fork in "$@"; do
   fi
 
   # Trimmed mean = The slowest and the fastest runs are discarded, the
-  # mean value of the remaining three runs is the result for that contender
+  # mean value of the remaining runs is the result for that contender
   trimmed_mean=$(jq -r '.results[0].times | sort_by(.|tonumber) | .[1:-1] | add / length' $fork-$filetimestamp-timing.json)
   raw_times=$(jq -r '.results[0].times | join(",")' $fork-$filetimestamp-timing.json)
 
@@ -258,7 +258,10 @@ for fork in "$@"; do
 
   # Get Github user's name from public Github API (rate limited after ~50 calls, so results are cached in github_users.txt)
   set +e
-  github_user__name=$(grep "^$fork;" github_users.txt | cut -d ';' -f2)
+  github_user__name=""
+  if [ -f github_users.txt ]; then
+    github_user__name=$(grep "^$fork;" github_users.txt | cut -d ';' -f2)
+  fi
   if [ -z "$github_user__name" ]; then
     github_user__name=$(curl -s https://api.github.com/users/$fork | jq -r '.name' | tr -d '"')
     if [ "$github_user__name" != "null" ]; then
@@ -290,7 +293,7 @@ for fork in "$@"; do
   echo -n "$trimmed_mean;" >> $leaderboard_temp_file # for sorting
   echo -n "| # " >> $leaderboard_temp_file
   echo -n "| $trimmed_mean_formatted " >> $leaderboard_temp_file
-  echo -n "| [link](https://github.com/gunnarmorling/1brc/blob/main/src/main/java/dev/morling/onebrc/CalculateAverage_$fork.java)" >> $leaderboard_temp_file
+  echo -n "| [link](https://github.com/Dnxfte/1BRC-Dnxfte/blob/main/src/main/java/dev/morling/onebrc/CalculateAverage_$fork.java)" >> $leaderboard_temp_file
   echo -n "| $java_version " >> $leaderboard_temp_file
   echo -n "| [$github_user__name](https://github.com/$fork) " >> $leaderboard_temp_file
   echo -n "| $notes " >> $leaderboard_temp_file
@@ -332,3 +335,6 @@ for fork in "$@"; do
     echo "  $fork-$filetimestamp.out"
   fi
 done
+
+# Report failed validations to callers as well as in the printed summary.
+[[ ${#failed[@]} -eq 0 ]]

@@ -47,6 +47,10 @@ fi
 
 for sample in $INPUT; do
   echo "Validating calculate_average_$FORK.sh -- $sample"
+  if [[ ! -f "$sample" || ! -f "${sample%.txt}.out" ]]; then
+    echo "Missing input or expected output for $sample" >&2
+    exit 1
+  fi
 
   rm -f measurements.txt
   ln -s "$sample" measurements.txt
