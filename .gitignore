@@ -1,0 +1,10 @@
+/.serena/
+/.idea/
+*.iml
+.DS_Store
+/target/
+/measurements*.txt
+/measurements_1B.out
+/measurements_1B.out.tmp
+/github_users.txt
+/*-timing.json
